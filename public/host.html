@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Host Dashboard - Polling App</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <h1>Host Dashboard</h1>
+    <p class="subtitle">Create a poll and share the room code with your audience.</p>
+
+    <div class="card" id="gateCard">
+      <h2>Company Verification</h2>
+      <label for="companyInput">Company name</label>
+      <input type="text" id="companyInput" placeholder="Company name" maxlength="80" />
+      <p class="error" id="gateError"></p>
+      <button id="gateSubmitBtn">Enter</button>
+    </div>
+
+    <div class="card center hidden" id="roomCard">
+      <label>Room code — share this with participants</label>
+      <div class="code-display" id="codeDisplay">------</div>
+      <p class="muted" id="participantCount">0 connected</p>
+      <div class="row center" style="justify-content: center; margin-top: 10px">
+        <button class="secondary" id="rerollBtn">New Code</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="createCard">
+      <h2>New Poll</h2>
+      <label for="questionInput">Question</label>
+      <input type="text" id="questionInput" placeholder="What should we build next?" maxlength="300" />
+
+      <label>Answer options</label>
+      <div id="optionsList"></div>
+      <button class="secondary" id="addOptionBtn" type="button">+ Add option</button>
+
+      <div style="margin-top: 16px">
+        <label>Answer type</label>
+        <div class="row">
+          <label class="row" style="margin: 0"><input type="radio" name="pollType" value="single" checked /> &nbsp;Single choice (radio)</label>
+          <label class="row" style="margin: 0"><input type="radio" name="pollType" value="multiple" /> &nbsp;Multiple choice (checkbox)</label>
+        </div>
+      </div>
+
+      <div style="margin-top: 12px">
+        <label class="row" style="margin: 0">
+          <input type="checkbox" id="liveResultsInput" />
+          &nbsp;Show live results to participants while voting is open
+        </label>
+        <p class="muted" style="margin: 4px 0 0">If unchecked, participants only see results after you close the poll.</p>
+      </div>
+
+      <p class="error" id="createError"></p>
+      <div class="row" style="margin-top: 14px">
+        <button id="launchBtn">Launch Poll</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="currentPollCard">
+      <div class="row" style="justify-content: space-between">
+        <h2 id="currentQuestion" style="margin:0"></h2>
+        <span class="pill" id="currentStatusPill"></span>
+      </div>
+      <p class="muted" id="currentMeta"></p>
+      <div id="currentResults"></div>
+      <div class="row" style="margin-top: 14px">
+        <button id="closePollBtn">Close Poll</button>
+        <button class="secondary" id="reopenPollBtn">Reopen Poll</button>
+        <button class="secondary" id="resetVotesBtn">Reset Votes</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="historyCard">
+      <h2>Past Polls</h2>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/host.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "polling-app",
+  "version": "1.0.0",
+  "description": "Real-time polling app - host creates single-choice or multiple-choice polls, participants vote from any device.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}

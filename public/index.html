@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polling App</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <h1>Join a Poll</h1>
+    <p class="subtitle">Enter the room code your host gave you.</p>
+
+    <div class="card" id="joinCard">
+      <label for="codeInput">Room code</label>
+      <input type="text" id="codeInput" maxlength="6" placeholder="123456" inputmode="numeric" />
+      <label for="nameInput">Your name</label>
+      <input type="text" id="nameInput" maxlength="24" placeholder="Jane" />
+      <p class="error" id="joinError"></p>
+      <button id="joinBtn">Join</button>
+    </div>
+
+    <div class="card hidden" id="pollCard">
+      <div class="row" style="justify-content: space-between">
+        <span class="muted" id="joinedAs"></span>
+        <span class="pill" id="statusPill"></span>
+      </div>
+      <h2 id="questionText"></h2>
+      <div id="optionsContainer"></div>
+      <button id="submitVoteBtn">Submit Vote</button>
+      <p class="muted" id="voteNote"></p>
+      <div id="resultsContainer" style="margin-top: 18px"></div>
+    </div>
+
+    <div class="card hidden center" id="waitingCard">
+      <p class="muted">Waiting for the host to start a poll...</p>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/poll.js"></script>
+</body>
+</html>
