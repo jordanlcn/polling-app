@@ -14,6 +14,9 @@ const rerollBtn = document.getElementById('rerollBtn');
 const questionInput = document.getElementById('questionInput');
 const optionsList = document.getElementById('optionsList');
 const addOptionBtn = document.getElementById('addOptionBtn');
+const pollTypeInputs = document.querySelectorAll('input[name="pollType"]');
+const maxSelectRow = document.getElementById('maxSelectRow');
+const maxSelectInput = document.getElementById('maxSelectInput');
 const liveResultsInput = document.getElementById('liveResultsInput');
 const createError = document.getElementById('createError');
 const launchBtn = document.getElementById('launchBtn');
@@ -38,7 +41,7 @@ function addOptionRow(value = '') {
   const row = document.createElement('div');
   row.className = 'option-row';
   row.innerHTML = `
-    <input type="text" maxlength="120" placeholder="Option ${rows.length + 1}" value="${value}" />
+    <input type="text" maxlength="120" placeholder="Answer ${rows.length + 1}" value="${value}" />
     <button type="button" class="secondary remove-option">✕</button>
   `;
   row.querySelector('.remove-option').addEventListener('click', () => {
@@ -50,6 +53,13 @@ function addOptionRow(value = '') {
 addOptionRow();
 addOptionRow();
 addOptionBtn.addEventListener('click', () => addOptionRow());
+
+function syncMaxSelectVisibility() {
+  const type = document.querySelector('input[name="pollType"]:checked').value;
+  maxSelectRow.classList.toggle('hidden', type !== 'multiple');
+}
+pollTypeInputs.forEach((input) => input.addEventListener('change', syncMaxSelectVisibility));
+syncMaxSelectVisibility();
 
 function submitGate() {
   gateError.textContent = '';
@@ -93,6 +103,7 @@ launchBtn.addEventListener('click', () => {
     .filter(Boolean);
   const type = document.querySelector('input[name="pollType"]:checked').value;
   const liveResults = liveResultsInput.checked;
+  const maxSelections = type === 'multiple' && maxSelectInput.value ? Number(maxSelectInput.value) : null;
 
   if (!question) {
     createError.textContent = 'Enter a question.';
@@ -102,8 +113,12 @@ launchBtn.addEventListener('click', () => {
     createError.textContent = 'Add at least 2 answer options.';
     return;
   }
+  if (maxSelections !== null && maxSelections < 1) {
+    createError.textContent = 'Max selections must be at least 1.';
+    return;
+  }
 
-  socket.emit('host:createPoll', { question, type, options, liveResults });
+  socket.emit('host:createPoll', { question, type, options, liveResults, maxSelections });
 });
 
 socket.on('host:error', ({ message }) => {
@@ -151,7 +166,11 @@ socket.on('host:state', ({ code, participantCount: pc, poll, history }) => {
     currentQuestion.textContent = poll.question;
     currentStatusPill.textContent = poll.status;
     currentStatusPill.className = `pill ${poll.status}`;
-    currentMeta.textContent = `${poll.type === 'single' ? 'Single choice' : 'Multiple choice'} · ${
+    const typeLabel =
+      poll.type === 'single'
+        ? 'Single choice'
+        : `Multiple choice${poll.maxSelections ? ` (up to ${poll.maxSelections})` : ''}`;
+    currentMeta.textContent = `${typeLabel} · ${
       poll.liveResults ? 'Live results shown to participants' : 'Results revealed after close'
     }`;
     closePollBtn.disabled = poll.status !== 'open';

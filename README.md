@@ -35,7 +35,10 @@ with participants instead of localhost.
   starting the next question.
 - **Answer type**: each poll is either *single choice* (radio buttons — exactly
   one pick) or *multiple choice* (checkboxes — one or more picks), chosen by the
-  host when creating the poll.
+  host when creating the poll. For multiple choice, the host can optionally cap
+  how many options each participant may pick (e.g. "select up to 2") — leave it
+  blank for no limit. Participants see that cap as a note and the extra
+  checkboxes grey out once they hit it.
 - **Live vs. reveal-after-close results**: the host toggles, per poll, whether
   participants see vote counts update live while voting is open, or only see
   "vote submitted" until the host closes the poll — at which point results reveal
@@ -58,14 +61,9 @@ with participants instead of localhost.
 
 ### 1. Push this folder to GitHub
 
-```bash
-git init
-git add .
-git commit -m "Initial commit"
-```
-
-Then create an empty repo on GitHub (via github.com/new — do not initialize it
-with a README) and push:
+This folder is already a git repo with an initial commit. Create an empty repo
+on GitHub (via github.com/new — do not initialize it with a README, so there's
+nothing to conflict with), then push:
 
 ```bash
 git remote add origin https://github.com/<your-username>/<repo-name>.git

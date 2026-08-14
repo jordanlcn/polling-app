@@ -31,7 +31,7 @@
     <div class="card hidden" id="createCard">
       <h2>New Poll</h2>
       <label for="questionInput">Question</label>
-      <input type="text" id="questionInput" placeholder="What should we build next?" maxlength="300" />
+      <input type="text" id="questionInput" placeholder="What is your Question?" maxlength="300" />
 
       <label>Answer options</label>
       <div id="optionsList"></div>
@@ -42,6 +42,10 @@
         <div class="row">
           <label class="row" style="margin: 0"><input type="radio" name="pollType" value="single" checked /> &nbsp;Single choice (radio)</label>
           <label class="row" style="margin: 0"><input type="radio" name="pollType" value="multiple" /> &nbsp;Multiple choice (checkbox)</label>
+        </div>
+        <div class="row hidden" id="maxSelectRow" style="margin-top: 10px">
+          <label for="maxSelectInput" style="margin: 0">Max selections per participant:</label>
+          <input type="number" id="maxSelectInput" min="1" step="1" placeholder="No limit" style="width: 100px; margin-bottom: 0" />
         </div>
       </div>
 

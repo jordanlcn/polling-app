@@ -89,6 +89,7 @@ function pollPublicView(poll, socketId) {
     options: poll.options.map((o) => ({ id: o.id, text: o.text })),
     status: poll.status,
     liveResults: poll.liveResults,
+    maxSelections: poll.maxSelections,
     hasVoted: poll.votes.has(socketId),
     myVote: myVote ? [...myVote] : [],
     results: showResults
@@ -108,6 +109,7 @@ function pollHostView(poll) {
     options: poll.options.map((o) => ({ id: o.id, text: o.text })),
     status: poll.status,
     liveResults: poll.liveResults,
+    maxSelections: poll.maxSelections,
     results: { counts: tally(poll), totalVotes: poll.votes.size },
   };
 }
@@ -207,7 +209,7 @@ io.on('connection', (socket) => {
     broadcastState(room);
   });
 
-  socket.on('host:createPoll', ({ question, type, options, liveResults }) => {
+  socket.on('host:createPoll', ({ question, type, options, liveResults, maxSelections }) => {
     const room = getHostRoom(socket);
     if (!room) return;
 
@@ -225,6 +227,16 @@ io.on('connection', (socket) => {
       return;
     }
 
+    // Only meaningful for multiple-choice polls - clamp to a sane range so a
+    // participant can never be asked for more picks than there are options.
+    let cleanMaxSelections = null;
+    if (cleanType === 'multiple' && maxSelections != null && maxSelections !== '') {
+      const parsed = Math.floor(Number(maxSelections));
+      if (Number.isFinite(parsed) && parsed >= 1) {
+        cleanMaxSelections = Math.min(parsed, cleanOptions.length);
+      }
+    }
+
     // Auto-archive whatever poll was current (closed or still open) before
     // starting the new one - a room only ever has one live poll at a time.
     if (room.currentPoll) {
@@ -238,6 +250,7 @@ io.on('connection', (socket) => {
       type: cleanType,
       options: cleanOptions.map((text) => ({ id: String(optionSeq++), text })),
       liveResults: !!liveResults,
+      maxSelections: cleanMaxSelections,
       status: 'open',
       votes: new Map(), // socket.id -> Set(optionId)
     };
@@ -297,8 +310,9 @@ io.on('connection', (socket) => {
     if (poll.type === 'single') {
       chosen = chosen.slice(0, 1);
       if (chosen.length !== 1) return; // single-choice requires exactly one pick
-    } else if (chosen.length === 0) {
-      return; // require at least one option selected
+    } else {
+      if (poll.maxSelections) chosen = chosen.slice(0, poll.maxSelections);
+      if (chosen.length === 0) return; // require at least one option selected
     }
 
     poll.votes.set(socket.id, new Set(chosen));

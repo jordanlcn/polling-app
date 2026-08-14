@@ -106,20 +106,41 @@ function renderPoll(poll) {
         label.classList.add('picked');
       } else {
         label.classList.toggle('picked', input.checked);
+        applyMaxSelectLimit(poll);
       }
     });
     optionsContainer.appendChild(label);
   });
 
+  applyMaxSelectLimit(poll);
+
   submitVoteBtn.classList.toggle('hidden', closed);
   submitVoteBtn.disabled = closed;
-  voteNote.textContent = closed
-    ? 'This poll is closed.'
-    : poll.hasVoted
-    ? 'You can change your vote until the host closes the poll.'
-    : '';
+
+  const notes = [];
+  if (closed) {
+    notes.push('This poll is closed.');
+  } else {
+    if (poll.type === 'multiple' && poll.maxSelections) {
+      notes.push(`Select up to ${poll.maxSelections} option${poll.maxSelections === 1 ? '' : 's'}.`);
+    }
+    if (poll.hasVoted) notes.push('You can change your vote until the host closes the poll.');
+  }
+  voteNote.textContent = notes.join(' ');
 
   renderResults(poll);
+}
+
+// Once a participant hits the host's selection cap, grey out the remaining
+// unchecked boxes rather than letting them pick more and get silently
+// truncated server-side.
+function applyMaxSelectLimit(poll) {
+  if (poll.type !== 'multiple' || !poll.maxSelections || poll.status === 'closed') return;
+  const inputs = [...optionsContainer.querySelectorAll('input[type="checkbox"]')];
+  const checkedCount = inputs.filter((i) => i.checked).length;
+  inputs.forEach((i) => {
+    if (!i.checked) i.disabled = checkedCount >= poll.maxSelections;
+  });
 }
 
 submitVoteBtn.addEventListener('click', () => {
